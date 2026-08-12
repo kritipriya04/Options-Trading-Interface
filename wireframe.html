@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nubra — Option Chain Wireframe (Case Study)</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#2a2f3a;
+    --text:#e6edf3; --muted:#8b949e;
+    --green:#2ea043; --red:#da3633; --accent:#4f8cff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg); color:var(--text); padding:32px 16px;
+  }
+  .wrap{max-width:720px; margin:0 auto;}
+  .badge{
+    display:inline-block; font-size:11px; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--muted); border:1px solid var(--border); padding:4px 10px; border-radius:20px; margin-bottom:12px;
+  }
+  h1{font-size:20px; margin:0 0 4px;}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:20px;}
+  .toggle{
+    display:flex; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:4px; width:fit-content; margin-bottom:18px;
+  }
+  .toggle button{
+    border:none; background:transparent; color:var(--muted); font-size:13px;
+    padding:8px 18px; border-radius:8px; cursor:pointer; font-weight:600;
+  }
+  .toggle button.active{background:var(--accent); color:#fff;}
+  .hint{font-size:12px; color:var(--muted); margin-bottom:16px;}
+  table{width:100%; border-collapse:collapse; background:var(--panel); border-radius:10px; overflow:hidden; border:1px solid var(--border);}
+  th, td{padding:10px 12px; text-align:right; font-size:13px; border-bottom:1px solid var(--border);}
+  th:first-child, td:first-child{text-align:left;}
+  th{color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em;}
+  tr:last-child td{border-bottom:none;}
+  tr.clickable{cursor:pointer;}
+  tr.clickable:hover{background:#1c2230;}
+  .tag{padding:3px 9px; border-radius:20px; font-size:11px; font-weight:600;}
+  .bullish{background:rgba(46,160,67,.15); color:var(--green);}
+  .bearish{background:rgba(218,54,51,.15); color:var(--red);}
+  .neutral{background:rgba(139,148,158,.15); color:var(--muted);}
+  .col-advanced{display:none;}
+  .card{
+    display:none; margin-top:16px; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:16px; font-size:13px; line-height:1.6;
+  }
+  .card.show{display:block;}
+  .card b{color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">Case Study Mockup · Not affiliated with Nubra</div>
+  <h1>NIFTY 24500 CE — Option Chain</h1>
+  <div class="sub">Expiry: 28 Aug 2026 · Illustrative data for demonstration only</div>
+
+  <div class="toggle">
+    <button id="btnSimple" class="active" onclick="setMode('simple')">Simple</button>
+    <button id="btnAdvanced" onclick="setMode('advanced')">Advanced</button>
+  </div>
+  <div class="hint" id="hint">Showing the essentials. Tap a strike to see what it means in plain language.</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Strike</th>
+        <th>LTP</th>
+        <th>Sentiment</th>
+        <th class="col-advanced">OI</th>
+        <th class="col-advanced">Chg OI</th>
+        <th class="col-advanced">IV</th>
+        <th class="col-advanced">Delta</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="card" id="explainCard"></div>
+</div>
+
+<script>
+const data = [
+  {strike:24200, ltp:340.5, oi:"12.4L", chgOi:"+8.2%", iv:"14.2%", delta:"0.71", sentiment:"bullish"},
+  {strike:24300, ltp:265.8, oi:"18.9L", chgOi:"+3.1%", iv:"13.8%", delta:"0.63", sentiment:"bullish"},
+  {strike:24400, ltp:198.2, oi:"24.1L", chgOi:"-1.4%", iv:"13.1%", delta:"0.54", sentiment:"neutral"},
+  {strike:24500, ltp:142.6, oi:"31.7L", chgOi:"+11.9%", iv:"12.9%", delta:"0.46", sentiment:"neutral"},
+  {strike:24600, ltp:96.4,  oi:"19.3L", chgOi:"-6.7%", iv:"13.4%", delta:"0.37", sentiment:"bearish"},
+  {strike:24700, ltp:61.1,  oi:"9.8L",  chgOi:"-2.2%", iv:"14.6%", delta:"0.28", sentiment:"bearish"},
+];
+
+const rowsEl = document.getElementById('rows');
+data.forEach(d => {
+  const tr = document.createElement('tr');
+  tr.className = 'clickable';
+  tr.onclick = () => showCard(d);
+  tr.innerHTML = `
+    <td>₹${d.strike}</td>
+    <td>₹${d.ltp}</td>
+    <td><span class="tag ${d.sentiment}">${d.sentiment[0].toUpperCase()+d.sentiment.slice(1)}</span></td>
+    <td class="col-advanced">${d.oi}</td>
+    <td class="col-advanced">${d.chgOi}</td>
+    <td class="col-advanced">${d.iv}</td>
+    <td class="col-advanced">${d.delta}</td>
+  `;
+  rowsEl.appendChild(tr);
+});
+
+function setMode(mode){
+  const advanced = mode === 'advanced';
+  document.querySelectorAll('.col-advanced').forEach(el => el.style.display = advanced ? 'table-cell' : 'none');
+  document.getElementById('btnSimple').classList.toggle('active', !advanced);
+  document.getElementById('btnAdvanced').classList.toggle('active', advanced);
+  document.getElementById('hint').textContent = advanced
+    ? 'Full tick-level chain — OI, change in OI, IV, and Greeks visible.'
+    : 'Showing the essentials. Tap a strike to see what it means in plain language.';
+  document.getElementById('explainCard').classList.remove('show');
+}
+
+function showCard(d){
+  const card = document.getElementById('explainCard');
+  card.innerHTML = `
+    <b>What does buying the ₹${d.strike} call mean?</b><br>
+    You're betting NIFTY closes <b>above ₹${d.strike}</b> by 28 Aug 2026.<br>
+    Premium (max loss): <b>₹${d.ltp}</b> per share &nbsp;·&nbsp; Max gain: <b>Unlimited</b><br>
+    Current market sentiment on this strike: <b>${d.sentiment}</b>
+  `;
+  card.classList.add('show');
+}
+</script>
+</body>
+</html>
