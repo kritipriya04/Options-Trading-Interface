@@ -8,7 +8,6 @@ Comparing how existing platforms present the option chain to new vs. experienced
 | Groww | Simplified, fewer columns shown by default | Somewhat — cleaner visual design, less data density | Prioritizes visual simplicity over depth; power users complain about missing data | 4 |
 | Upstox | Full chain, dense | No dedicated simple mode | Similar density to Zerodha | 2 |
 | Angel One | Full chain with in-app option chain analyzer | Has tooltips/explainers on some fields | Some contextual help, not a full mode switch | 3 |
-| Nubra (current) | Full tick-level chain, multi-strike charts | No | Strongest depth/power-user feature set of the group | 2 (for beginners specifically) |
 
 ## Key takeaway
 
